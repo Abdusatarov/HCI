@@ -1,6 +1,8 @@
 // Inject STATE from design/figma-state.json before running.
 await Promise.all(['Regular','Medium','Semi Bold','Bold'].map(style=>figma.loadFontAsync({family:'Inter',style})));
-const page=await figma.getNodeByIdAsync(STATE.page);await figma.setCurrentPageAsync(page);
+const page=await figma.getNodeByIdAsync(STATE.page);
+if(!page||page.type!=='PAGE')throw new Error('Project page is missing: '+STATE.page);
+await figma.setCurrentPageAsync(page);
 const plannedBoards=['Mobile · основной сценарий','Mobile · ошибки и восстановление','Desktop · адаптивные примеры'];
 const existingBoards=page.children.filter(n=>plannedBoards.includes(n.name));
 if(existingBoards.length)throw new Error('Screen composition already exists; inspect these IDs before resuming: '+existingBoards.map(n=>n.id).join(','));
@@ -11,7 +13,8 @@ const paint=k=>[figma.variables.setBoundVariableForPaint({type:'SOLID',color:{r:
 const cm={};
 await Promise.all(Object.entries(STATE.components).map(async([key,v])=>{cm[key]=Object.fromEntries(await Promise.all(Object.entries(v.states).map(async([state,id])=>{const node=await figma.getNodeByIdAsync(id);if(!node||node.type!=='COMPONENT')throw new Error('Missing component '+key+'/'+state+': '+id);return [state,node];})));}));
 function text(p,v,style='body',tone='ink',w=350){const t=add(figma.createText());p.appendChild(t);t.fontName={family:'Inter',style:'Regular'};t.textStyleId=STATE.styles[style];t.characters=v;t.fills=paint(tone);t.textAutoResize='HEIGHT';t.resize(w,24);return t;}
-function stack(p,name,w=350,fill='paper',pad=0,gap=16,dir='VERTICAL'){const f=add(figma.createAutoLayout(dir));p.appendChild(f);f.name=name;f.resize(w,100);f.primaryAxisSizingMode='AUTO';f.counterAxisSizingMode='FIXED';f.paddingTop=f.paddingBottom=f.paddingLeft=f.paddingRight=pad;f.itemSpacing=gap;f.fills=paint(fill);if(pad)f.setBoundVariable('cornerRadius',radius);return f;}
+// createAutoLayout is exposed by the MCP runtime; createFrame also works in standard browser plugins.
+function stack(p,name,w=350,fill='paper',pad=0,gap=16,dir='VERTICAL'){const f=add(figma.createFrame());p.appendChild(f);f.layoutMode=dir;f.name=name;f.resize(w,100);f.layoutSizingHorizontal='FIXED';f.layoutSizingVertical='HUG';f.paddingTop=f.paddingBottom=f.paddingLeft=f.paddingRight=pad;f.itemSpacing=gap;f.fills=paint(fill);if(pad)f.setBoundVariable('cornerRadius',radius);return f;}
 function instance(p,type,state='Default'){const c=cm[type][state]||Object.values(cm[type])[0];const i=add(c.createInstance());p.appendChild(i);return i;}
 function btn(p,label,target,state='Default'){const i=instance(p,'Button',state);const nested=i.findAllWithCriteria({types:['INSTANCE']})[0];nested.setProperties({'Label#2:0':label});if(target)links.push({id:i.id,target});return i;}
 function field(p,label,value,error=false){const i=instance(p,'Input',error?'Error':'Filled');const nested=i.findAllWithCriteria({types:['INSTANCE']})[0];nested.setProperties({'Label#280:41':label,'Value#630:14':value,'Has Error#72:6':error,'Error#280:44':'Уточните улицу и номер дома'});return i;}
@@ -37,7 +40,7 @@ f=screen(board,'S13','Заказ № DEMO-1042','Актуальный стату
 f=screen(board,'S32','Заказ доставлен','Получение подтверждено в сценарии');instance(f,'OrderStatus','Delivered');btn(f,'На главную','S01');btn(f,'Помощь по заказу','S29');
 const errorBoard=stack(page,'Mobile · ошибки и восстановление',1320,'canvas',32,24);errorBoard.x=3500;errorBoard.y=200;text(errorBoard,'02 / Альтернативы и восстановление','title','ink',1256);text(errorBoard,'Каждое состояние даёт следующий безопасный шаг. Симуляция, без реальных платежей.','body','muted',1256);index=0;
 const errors=[
- ['S11','Проверяем статус оплаты','Не повторяйте платёж. Проверяем предыдущую операцию по её номеру.','PaymentMethod','Unknown','Проверить статус','S26'],
+ ['S11','Проверяем статус оплаты','Проверяем статус оплаты. Не повторяйте платёж. Проверяем предыдущую операцию по её номеру.','PaymentMethod','Unknown','Проверить статус','S26'],
  ['S12','Оплата не прошла','Банк отклонил операцию. Заказ не оплачен. Выберите другой способ.','PaymentMethod','Declined','Выбрать оплату','S07'],
  ['S14','Доставка задерживается','Точное время уточняется. Мы покажем новый ETA, когда получим данные.','OrderStatus','Delayed','Обновить статус','S13'],
  ['S15','Отменить заказ?','Сначала проверим, можно ли остановить исполнение. Возврат требует подтверждения.','Modal','Default','Запросить отмену','S27'],
@@ -73,4 +76,7 @@ const scenarios=stack(page,'Сценарии для защиты · A–H',720,'
 for(const l of links){const n=await figma.getNodeByIdAsync(l.id);await n.setReactionsAsync([{trigger:{type:'ON_CLICK'},actions:l.target==='__BACK__'?[{type:'BACK'}]:[{type:'NODE',destinationId:screens[l.target].id,navigation:'NAVIGATE',transition:null,preserveScrollPosition:false}]}]);}
 const roots=[board,errorBoard,desktop,scenarios];const counts={};const imageNodes=[];let fontMismatch=0;
 for(const root of roots)for(const n of root.findAll(()=>true)){counts[n.type]=(counts[n.type]||0)+1;if(n.type==='TEXT'&&n.fontName.family!=='Inter')fontMismatch++;if('fills'in n&&Array.isArray(n.fills)&&n.fills.some(f=>f.type==='IMAGE'))imageNodes.push({id:n.id,name:n.name,type:n.type,width:n.width,height:n.height});}
-return {createdNodeIds:created,screens:Object.fromEntries(Object.entries(screens).map(([k,v])=>[k,{id:v.id,name:v.name,width:v.width,height:v.height}])),desktopScreens,boards:roots.map(n=>({id:n.id,name:n.name,width:n.width,height:n.height})),prototypeLinks:links.length,counts,imageNodes,fontMismatch};
+// Scripter executes a top-level expression rather than a module function, so
+// report the audit instead of returning from the script.  Keeping the result
+// JSON makes the generated node IDs easy to copy into figma-state.json.
+print(JSON.stringify({createdNodeIds:created,screens:Object.fromEntries(Object.entries(screens).map(([k,v])=>[k,{id:v.id,name:v.name,width:v.width,height:v.height}])),desktopScreens,boards:roots.map(n=>({id:n.id,name:n.name,width:n.width,height:n.height})),prototypeLinks:links.length,counts,imageNodes,fontMismatch}));

@@ -321,7 +321,10 @@
           "Focus": "5:317",
           "Pressed": "5:320",
           "Disabled": "5:323",
-          "Loading": "5:326"
+          "Loading": "5:326",
+          "Selected": "18:109",
+          "Error": "18:112",
+          "Open": "18:115"
         }
       },
       "Checkbox": {
@@ -332,7 +335,9 @@
           "Focus": "5:336",
           "Pressed": "5:339",
           "Disabled": "5:342",
-          "Loading": "5:345"
+          "Loading": "5:345",
+          "Checked": "18:54",
+          "Error": "18:57"
         }
       },
       "Radio": {
@@ -343,7 +348,9 @@
           "Focus": "5:355",
           "Pressed": "5:358",
           "Disabled": "5:361",
-          "Loading": "5:364"
+          "Loading": "5:364",
+          "Selected": "18:82",
+          "Error": "18:85"
         }
       },
       "Toast": {
@@ -486,11 +493,18 @@
     "componentSets": 18
   },
   "screenAssembly": {
-    "status": "blocked",
-    "reason": "Figma Starter MCP tool call limit",
-    "lastAttempt": "Native screen composition rejected by Figma before execution",
+    "status": "in-progress",
+    "reason": "Figma Starter MCP quota is exhausted; work proceeds through Scripter in the locally authenticated Edge session.",
+    "lastAttempt": "Generator has passed the local syntax check; final Scripter execution awaits restoration of the local Edge window.",
     "nativeScreensCreated": false,
     "localSyntaxCheck": "passed",
-    "resumeScript": "design/screens.js"
+    "resumeScript": "design/screens.js",
+    "verifiedControls": {
+      "reviewFrame": "18:167",
+      "checkbox": ["18:54", "18:57"],
+      "radio": ["18:82", "18:85"],
+      "select": ["18:109", "18:112", "18:115"],
+      "verification": "States are native Figma variants with editable vector/text layers; default/selected controls have prototype reactions."
+    }
   }
 }
