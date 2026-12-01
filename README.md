@@ -9,7 +9,7 @@
 | 1. Task Flow | [Исходник](diagrams/task-flow.mmd) · [SVG](diagrams/exports/task-flow.svg) · [PNG](diagrams/exports/task-flow.png) | Создан и экспортирован |
 | 2. User Flow | [Исходник](diagrams/user-flow.mmd) · [SVG](diagrams/exports/user-flow.svg) · [PNG](diagrams/exports/user-flow.png) | Создан и экспортирован |
 | 3. BPMN 2.0 | [XML + DI](diagrams/pharmacy-order.bpmn) · [Обзор](diagrams/exports/pharmacy-order.svg) · [5 детализаций](diagrams/README.md) | XSD и структурные проверки пройдены; SVG/PNG созданы |
-| 4. Figma | [Нативный файл](https://www.figma.com/design/eCPOhPRPZCemoEinfGuRh4) · [Статус и исходники](design/README.md) | **Частично: файл и компоненты созданы, экраны заблокированы лимитом Starter MCP** |
+| 4. Figma | [Нативный файл](https://www.figma.com/design/eCPOhPRPZCemoEinfGuRh4) · [Статус и исходники](design/README.md) | **Нативная сборка: 33 mobile + 3 desktop + A–H; Figma ожидает синхронизации перед финальным экспортом** |
 | 5. MVP | Отдельный будущий этап | Не начат |
 
 ## Что смотреть
@@ -35,4 +35,4 @@ npm run design:export
 
 Если Chromium расположен иначе, задать `CHROME_BIN`. Исходники Mermaid и BPMN, SVG/PNG, генераторы и документация хранятся в репозитории. GitHub Actions повторяет проверки и прикладывает результаты как artifacts; успешный CI запуск не заявлен до фактического выполнения.
 
-Figma не завершена: PNG в репозитории сгенерированы локально, не экспортированы из Figma. Для продолжения нативной сборки сохранены реальные ID и генераторы. Исследования и тесты на реальных пользователях не проводились; «WCAG compliant» и соответствие законодательству не заявляются.
+В Figma нативно собраны редактируемые экраны и интеракции; Scripter-аудит подтвердил 33 mobile, 3 desktop, 325 instances, 0 image nodes и 155 interactive instances. На момент последней проверки Figma хранила эти изменения локально из-за проблемы соединения, поэтому PNG в репозитории по-прежнему не являются экспортом Figma. Исследования и тесты на реальных пользователях не проводились; «WCAG compliant» и соответствие законодательству не заявляются.

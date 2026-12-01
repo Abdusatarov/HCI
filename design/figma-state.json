@@ -493,10 +493,10 @@
     "componentSets": 18
   },
   "screenAssembly": {
-    "status": "in-progress",
-    "reason": "Figma Starter MCP quota is exhausted; work proceeds through Scripter in the locally authenticated Edge session.",
-    "lastAttempt": "Generator has passed the local syntax check; final Scripter execution awaits restoration of the local Edge window.",
-    "nativeScreensCreated": false,
+    "status": "created-locally-awaiting-figma-sync",
+    "reason": "Figma Starter MCP quota remains exhausted. The native assembly was performed with Scripter in the locally authenticated Edge session; Figma then reported a connection issue and stored changes locally pending sync.",
+    "lastAttempt": "2026-12-01: Scripter assembled the screens and prototype interactions; do not reload the Figma document until the connection state is restored.",
+    "nativeScreensCreated": true,
     "localSyntaxCheck": "passed",
     "resumeScript": "design/screens.js",
     "verifiedControls": {
@@ -505,6 +505,21 @@
       "radio": ["18:82", "18:85"],
       "select": ["18:109", "18:112", "18:115"],
       "verification": "States are native Figma variants with editable vector/text layers; default/selected controls have prototype reactions."
+    },
+    "nativeAudit": {
+      "sections": {
+        "mobileMain": "21:226",
+        "mobileRecovery": "21:228",
+        "desktop": "21:928",
+        "scenarioLauncher": "21:972"
+      },
+      "mobileScreens": 33,
+      "desktopScreens": 3,
+      "componentInstances": 325,
+      "imageNodes": 0,
+      "interactiveInstances": 155,
+      "checkedAt": "2026-12-01",
+      "note": "The audit ran in the local Figma plugin runtime. It proves editable text/frame/instance construction and reactions, but the Figma UI reported unsaved local changes awaiting reconnection."
     }
   }
 }
