@@ -1,0 +1,62 @@
+{
+  "fileKey": "eCPOhPRPZCemoEinfGuRh4",
+  "checkedAt": "2026-12-04",
+  "source": "Official Figma cloud read-back; verified in Present mode.",
+  "page": {
+    "id": "0:1",
+    "name": "01 · Аптека рядом · HCI"
+  },
+  "sections": {
+    "mobileMain": "21:226",
+    "mobileRecovery": "21:228",
+    "desktop": "21:928",
+    "scenarioLauncher": "21:972"
+  },
+  "flowStartingPoints": [
+    {
+      "name": "Основной путь",
+      "nodeId": "21:230"
+    }
+  ],
+  "prototype": {
+    "mainFlow": "https://www.figma.com/proto/eCPOhPRPZCemoEinfGuRh4/HCI-%C2%B7-%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%BD%D0%B5%D1%82-%D0%B0%D0%BF%D1%82%D0%B5%D0%BA%D0%B0-%C2%B7-Flows-and-UI?node-id=21-230&page-id=0%3A1&starting-point-node-id=21%3A230&scaling=min-zoom&content-scaling=fixed"
+  },
+  "screens": {
+    "S01": "21:230",
+    "S02": "21:245",
+    "S03": "21:267",
+    "S04": "21:289",
+    "S05": "21:311",
+    "S06": "21:333",
+    "S07": "21:355",
+    "S08": "21:377",
+    "S09": "21:399",
+    "S10": "21:421",
+    "S11": "21:443",
+    "S12": "21:465",
+    "S13": "21:487",
+    "S14": "21:509",
+    "S15": "21:531",
+    "S16": "21:553",
+    "S17": "21:575",
+    "S18": "21:597",
+    "S19": "21:619",
+    "S20": "21:641",
+    "S21": "21:663",
+    "S22": "21:685",
+    "S23": "21:707",
+    "S24": "21:729",
+    "S25": "21:751",
+    "S26": "21:773",
+    "S27": "21:795",
+    "S28": "21:817",
+    "S29": "21:839",
+    "S30": "21:854",
+    "S31": "21:876",
+    "S32": "21:898",
+    "S33": "21:913",
+    "D01": "21:930",
+    "D02": "21:944",
+    "D03": "21:958"
+  }
+}
