@@ -1,0 +1,106 @@
+{
+  "fileKey": "eCPOhPRPZCemoEinfGuRh4",
+  "checkedAt": "2026-12-04",
+  "source": "Official Figma cloud read-back; verified in Present mode.",
+  "page": {
+    "id": "0:1",
+    "name": "01 · Аптека рядом · HCI"
+  },
+  "sections": {
+    "mobileMain": "21:226",
+    "mobileRecovery": "21:228",
+    "desktop": "21:928",
+    "scenarioLauncher": "21:972"
+  },
+  "flowStartingPoints": [
+    {
+      "name": "Основной путь",
+      "nodeId": "21:230"
+    }
+  ],
+  "prototype": {
+    "mainFlow": "https://www.figma.com/proto/eCPOhPRPZCemoEinfGuRh4/HCI-%C2%B7-%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%BD%D0%B5%D1%82-%D0%B0%D0%BF%D1%82%D0%B5%D0%BA%D0%B0-%C2%B7-Flows-and-UI?node-id=21-230&page-id=0%3A1&starting-point-node-id=21%3A230&scaling=min-zoom&content-scaling=fixed"
+  },
+  "screens": {
+    "S01": "21:230",
+    "S02": "21:245",
+    "S03": "21:267",
+    "S04": "21:289",
+    "S05": "21:311",
+    "S06": "21:333",
+    "S07": "21:355",
+    "S08": "21:377",
+    "S09": "21:399",
+    "S10": "21:421",
+    "S11": "21:443",
+    "S12": "21:465",
+    "S13": "21:487",
+    "S14": "21:509",
+    "S15": "21:531",
+    "S16": "21:553",
+    "S17": "21:575",
+    "S18": "21:597",
+    "S19": "21:619",
+    "S20": "21:641",
+    "S21": "21:663",
+    "S22": "21:685",
+    "S23": "21:707",
+    "S24": "21:729",
+    "S25": "21:751",
+    "S26": "21:773",
+    "S27": "21:795",
+    "S28": "21:817",
+    "S29": "21:839",
+    "S30": "21:854",
+    "S31": "21:876",
+    "S32": "21:898",
+    "S33": "21:913",
+    "D01": "21:930",
+    "D02": "21:944",
+    "D03": "21:958"
+  },
+  "visualPolish": {
+    "page": "02 · Visual polish",
+    "componentRoot": "57:419",
+    "mobileTemplate": "59:474",
+    "pilotScreens": {
+      "S01": "59:388",
+      "S08": "59:406",
+      "S09": "59:428",
+      "S11": "59:442",
+      "S23": "59:457"
+    },
+    "remainingMobile": {
+      "S02": "61:388",
+      "S03": "61:400",
+      "S04": "61:412",
+      "S05": "61:424",
+      "S06": "61:436",
+      "S07": "61:448",
+      "S10": "61:460",
+      "S12": "61:472",
+      "S13": "61:484",
+      "S14": "61:496",
+      "S15": "61:508",
+      "S16": "61:520",
+      "S17": "61:532",
+      "S18": "61:544",
+      "S19": "61:556",
+      "S20": "61:568",
+      "S21": "61:580",
+      "S22": "61:592",
+      "S24": "61:604",
+      "S25": "61:616",
+      "S26": "61:628",
+      "S27": "61:640",
+      "S28": "61:652",
+      "S29": "61:664",
+      "S30": "61:676",
+      "S31": "61:688",
+      "S32": "61:700",
+      "S33": "61:712"
+    },
+    "desktop": { "D01": "61:725", "D02": "61:735", "D03": "61:745" },
+    "prototypeStatus": "Visual-polish reactions pending: the current Figma API rejects reaction writes; original page prototype remains available above."
+  }
+}
