@@ -62,6 +62,7 @@
   "visualPolish": {
     "page": "02 · Visual polish",
     "componentRoot": "57:419",
+    "scenarioLauncher": "67:387",
     "mobileTemplate": "59:474",
     "pilotScreens": {
       "S01": "59:388",
@@ -101,6 +102,14 @@
       "S33": "61:712"
     },
     "desktop": { "D01": "61:725", "D02": "61:735", "D03": "61:745" },
-    "prototypeStatus": "Visual-polish reactions pending: the current Figma API rejects reaction writes; original page prototype remains available above."
+    "structuralAudit": {
+      "screenFrames": 36,
+      "mobile390x844": 33,
+      "desktop1440": 3,
+      "autoLayoutRoots": 36,
+      "imageNodes": 0,
+      "checkedAt": "2026-12-06"
+    },
+    "prototypeStatus": "Visual-polish reactions pending: the current Figma API rejects reaction writes; the A–H launcher has eight readable, vertically arranged scenario buttons. Original page prototype remains available above."
   }
 }
