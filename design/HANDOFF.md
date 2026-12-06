@@ -25,3 +25,10 @@ Create the fixed `Screen/Mobile` template and use it to assemble pilot screens S
 - The V2 set currently contains 60 editable components. Checkbox, Radio, Select and Input each have five concrete state components; the control names and state labels are queryable Figma layers, not text-only stand-ins.
 - `Launcher · A–H` (`67:387`) has eight vertically arranged scenario buttons with readable labels. It is a visual launcher only until the prototype-reaction writer becomes available.
 - The Figma MCP endpoint reads existing prototype reactions but currently rejects reaction writes. Community Scripter subsequently showed a WAF-validation page. Do not claim that the new Visual polish page has clickable reactions until they are successfully persisted and re-read.
+
+## 2026-12-06 prototype writer check
+
+- Re-read target screen roots and launcher: they have no persisted reactions yet. The principal primary-button nodes are present (for example, S01 `Button · Найти товар` is `59:403`; S02 is `61:388`).
+- Retried the official Figma plugin API with the current documented `actions` reaction field, `ON_CLICK`, a `NODE` action, a resolved destination frame, `NAVIGATE`, reset flags, and both `null` and an explicit dissolve transition. Each attempt was rejected as `Reaction at index 0 was invalid`.
+- The deprecated singular `action` format is explicitly rejected by the same endpoint, which confirms that the failed calls did not silently create partial links.
+- Required next step remains a working reaction writer in the authenticated Figma editor (Scripter after its WAF page is cleared). Verify every persisted reaction by re-reading it before reporting the prototype as clickable.
