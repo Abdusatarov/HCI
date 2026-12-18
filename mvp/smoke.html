@@ -9,6 +9,8 @@ const frame = document.querySelector('iframe');
 const report = document.querySelector('#report');
 frame.addEventListener('load', async () => {
   const doc = frame.contentDocument;
+  const win = frame.contentWindow;
+  const completed = [];
   const action = key => doc.querySelector('[data-action="' + key + '"]').click();
   const submit = id => doc.querySelector('#' + id).requestSubmit();
   const heading = expected => {
@@ -24,27 +26,61 @@ frame.addEventListener('load', async () => {
     heading(expected);
   };
   try {
+    const city = doc.querySelector('#city-dialog');
+    if (city.open) city.close();
+    // Exercise offline data and map fallback without requesting third-party test tiles.
+    Object.defineProperty(win.navigator, 'onLine', { configurable: true, value: false });
+    for (const [query, expected] of [['парац',true], ['парацитамол',true], ['парацетомол',true],
+      ['порацетамол',true], ['ПАРАЦЕТАМОЛ',true], ['gfhfwtnfvjk',true], ['ыыыы',false]]) {
+      start('A');
+      const input = doc.querySelector('#query');
+      input.value = query;
+      input.dispatchEvent(new win.Event('input', { bubbles: true }));
+      await new Promise(resolve => setTimeout(resolve, 190));
+      const options = doc.querySelectorAll('#query-suggestions [role=option]');
+      if (Boolean(options.length) !== expected) throw new Error('Search suggestions: ' + query);
+      if (expected) {
+        if (!options[0].textContent.includes('Парацетамол') || options.length > 6) throw new Error('Search ranking: ' + query);
+        input.dispatchEvent(new win.KeyboardEvent('keydown', { key:'ArrowDown', bubbles:true }));
+        if (!input.getAttribute('aria-activedescendant')) throw new Error('Keyboard selection missing');
+        input.dispatchEvent(new win.KeyboardEvent('keydown', { key:'Escape', bubbles:true }));
+        if (input.getAttribute('aria-expanded') !== 'false') throw new Error('Escape did not close suggestions');
+      } else if (!doc.querySelector('#search .suggestion-fallback .category-grid')) {
+        throw new Error('Missing category fallback');
+      }
+      submit('search'); heading(expected ? 'Результаты поиска' : 'Ничего не нашли');
+    }
     start('A');
     doc.querySelector('#query').value = 'парацетамол';
     submit('search'); heading('Результаты поиска');
     action('product-0'); action('add'); heading('Корзина');
     action('plus-0'); action('minus-0');
+    action('remove-0'); action('undo');
     action('address'); submit('address-form'); submit('delivery-form'); submit('payment-form');
     const pay = doc.querySelector('[data-action="pay"]');
     pay.click(); pay.click(); heading('Обрабатываем оплату');
-    await wait('Заказ принят'); action('tracking'); heading('Ваш заказ');
+    const paymentId = doc.querySelector('#screen').textContent.match(/DEMO-PAY-\w+/)?.[0];
+    if (!paymentId) throw new Error('Missing operation ID during processing');
+    await wait('Заказ принят');
+    if (!doc.querySelector('#screen').textContent.includes(paymentId.replace('PAY', 'ORDER'))) throw new Error('Double payment changed operation');
+    action('tracking'); heading('Ваш заказ');
+    if (doc.querySelectorAll('.timeline li').length !== 4) throw new Error('Missing tracking timeline');
     action('cancel'); action('refund'); heading('Возврат запрошен');
     action('confirm-refund'); heading('Возврат подтверждён');
+    completed.push('A: поиск, корзина, офлайн-оформление, заказ и возврат');
     start('B'); heading('Парацетамол');
     if (doc.querySelector('[data-action="add"]')) throw new Error('Out-of-stock purchase enabled');
+    completed.push('B: добавление закончившегося товара заблокировано');
     start('C'); submit('address-form');
     if (!doc.querySelector('#address[aria-invalid=true]') || !doc.querySelector('#address').value)
       throw new Error('Missing inline address error or lost address');
     doc.querySelector('#address').value = 'Алматы, ул. Учебная, 12';
     submit('address-form'); heading('Выберите доставку');
+    completed.push('C: ошибка под полем, адрес сохранён и исправлен');
     start('D'); action('pay'); await wait('Оплата не прошла'); action('payment'); heading('Способ оплаты');
     doc.querySelector('[name="method"][value="1"]').checked = true;
     submit('payment-form'); action('pay'); await wait('Заказ принят');
+    completed.push('D: отказ, новый учебный способ, подтверждение');
     start('E'); action('pay'); await wait('Проверяем статус оплаты');
     const id = doc.querySelector('#screen strong').textContent;
     action('check'); action('check');
@@ -52,16 +88,34 @@ frame.addEventListener('load', async () => {
       throw new Error('Unknown operation was replaced or can be paid again');
     action('help'); action('return'); heading('Проверяем статус оплаты');
     action('confirm'); heading('Заказ принят');
+    completed.push('E: прежний ID, повторная оплата недоступна');
     start('F'); doc.querySelector('#query').value = 'пластырь'; submit('search'); heading('Нет соединения');
     action('retry'); heading('Результаты поиска');
     if (!doc.querySelector('[data-action="product-1"]')) throw new Error('Search context lost');
+    completed.push('F: повтор поиска сохранил запрос');
     start('G'); heading('Рецептурный товар');
     if (doc.querySelector('[data-action="add"]')) throw new Error('Prescription purchase enabled');
+    completed.push('G: рецептурный товар заблокирован');
     start('H'); action('pay'); await wait('Заказ принят'); action('tracking');
     if (!doc.querySelector('.notice').textContent.includes('задерживается')) throw new Error('Delay missing');
     action('recover'); heading('Ваш заказ');
-    if (doc.documentElement.scrollWidth > doc.documentElement.clientWidth) throw new Error('Mobile overflow');
-    report.textContent = 'PASS — A–H, cart, help, refund, payment identity, mobile width';
+    completed.push('H: задержка и обновление статуса');
+    for (const width of [320, 390, 1280]) {
+      frame.width = width;
+      for (const contrast of ['normal','high']) {
+        if (doc.documentElement.dataset.contrast !== contrast) action('contrast');
+        for (const view of [['home','Главная'], ['catalog','Каталог'], ['pharmacies','Аптеки'], ['order','Заказ']]) {
+          action(view[0]);
+          if (doc.documentElement.scrollWidth > doc.documentElement.clientWidth)
+            throw new Error('Overflow: ' + width + ' / ' + contrast + ' / ' + view[1]);
+        }
+        start('C');
+        if (doc.documentElement.scrollWidth > doc.documentElement.clientWidth)
+          throw new Error('Address overflow: ' + width + ' / ' + contrast);
+      }
+    }
+    action('contrast');
+    report.textContent = 'PASS — 8 сценариев, поиск, ID оплаты, 320/390/1280 px × 2 режима\n' + completed.join('\n');
   } catch (error) {
     report.textContent = 'FAIL — ' + error.message;
   }

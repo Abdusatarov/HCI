@@ -4,25 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Аптека рядом · Учебное демо</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23146858'/%3E%3Cpath d='M16 8v16M8 16h16' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/leaflet/leaflet.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="search.js"></script>
   <script defer src="checkout.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="map.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <header><div class="wrap mast">
-    <span class="brand"><b aria-hidden="true">+</b> Аптека рядом</span>
-    <span class="badge">Учебное демо</span>
+    <button type="button" class="brand plain" data-action="home"><span id="brand-icon"></span> Аптека рядом</button>
+    <div class="row"><button type="button" class="secondary" data-action="city" id="city-label">Алматы</button>
+    <button type="button" class="secondary" data-action="contrast" aria-label="Режим для слабовидящих" aria-pressed="false">Аа</button></div>
+  </div><div class="wrap topbar">
+    <div id="delivery-context"></div><div id="header-search"></div>
+    <button class="plain" data-action="catalog">Каталог</button>
+    <button class="plain" data-action="pharmacies">Аптеки</button>
+    <button class="plain desktop-cart" data-action="cart">Корзина</button>
   </div></header>
+  <dialog id="city-dialog" aria-labelledby="city-title">
+    <form method="dialog" class="stack">
+      <h2 id="city-title">Город доставки</h2>
+      <label for="city">Доступный город в демо</label>
+      <select id="city"><option>Алматы</option></select>
+      <button value="confirm">Выбрать город</button>
+    </form>
+  </dialog>
   <div class="wrap layout">
     <main id="screen" aria-labelledby="title"></main>
     <aside>
-      <section class="panel">
+      <section class="panel order-summary">
         <h2>Ваш заказ</h2>
         <div id="summary"></div>
         <button type="button" class="secondary" data-action="cart">Открыть корзину</button>
       </section>
-      <section class="panel demo">
-        <h2>Показ на защите</h2>
+      <details class="panel demo">
+        <summary>Показ на защите</summary>
         <label for="scenario">Сценарий</label>
         <select id="scenario">
           <option value="A">A · Успешный заказ</option><option value="B">B · Товар закончился</option>
@@ -32,9 +53,11 @@
         </select>
         <button type="button" class="secondary" data-action="reset">Начать сценарий</button>
         <p>Используйте только демонстрационные данные.</p>
-      </section>
+      </details>
     </aside>
   </div>
-  <footer class="wrap"><button type="button" class="link" data-action="help">Нужна помощь?</button></footer>
+  <footer class="wrap">Учебный каталог · цены и наличие демонстрационные</footer>
+  <div id="bottom" class="bottom"></div>
+  <div id="announcement" class="sr-only" role="status"></div>
 </body>
 </html>
