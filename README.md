@@ -2,15 +2,15 @@
 
 Учебный HCI-проект интернет-аптеки для покупки известного аптечного товара с доставкой. Приоритеты: понятное состояние системы, предотвращение ошибок и безопасное восстановление. В команде два человека.
 
-Пункты 1–4 составляют **90 баллов** по сведениям команды; MVP — дополнительно **10% от набранного за пункты 1–4**. Подробную рубрику преподавателя ещё нужно подтвердить. По текущему поручению MVP отложен.
+По сведениям команды, пункты 1–4 составляют **90 баллов**, а MVP добавляет **10% от набранного за пункты 1–4**. Подробную рубрику преподавателя ещё нужно подтвердить.
 
 | Пункт | Результат | Статус |
 |---|---|---|
 | 1. Task Flow | [Исходник](diagrams/task-flow.mmd) · [SVG](diagrams/exports/task-flow.svg) · [PNG](diagrams/exports/task-flow.png) | Создан и экспортирован |
 | 2. User Flow | [Исходник](diagrams/user-flow.mmd) · [SVG](diagrams/exports/user-flow.svg) · [PNG](diagrams/exports/user-flow.png) | Создан и экспортирован |
 | 3. BPMN 2.0 | [XML + DI](diagrams/pharmacy-order.bpmn) · [Обзор](diagrams/exports/pharmacy-order.svg) · [5 детализаций](diagrams/README.md) | XSD и структурные проверки пройдены; SVG/PNG созданы |
-| 4. Figma | [Нативный файл](https://www.figma.com/design/eCPOhPRPZCemoEinfGuRh4) · [Статус и исходники](design/README.md) | **Готово: 33 mobile + 3 desktop + A–H; облачный read-back, PNG-экспорт и Present-проверка подтверждены** |
-| 5. MVP | Отдельный будущий этап | Не начат |
+| 4. Figma | [Нативный файл](https://www.figma.com/design/eCPOhPRPZCemoEinfGuRh4) · [Передача работы](docs/figma-delivery.md) | Visual polish: 36 экранов и 40 записанных переходов. Финальная приёмка открыта |
+| 5. MVP | [Учебное приложение](mvp/index.html) · [Запуск и показ](mvp/README.md) | Открывается из локальной копии в браузере |
 
 ## Что смотреть
 

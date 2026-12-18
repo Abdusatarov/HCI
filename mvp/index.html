@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Аптека рядом · Учебное демо</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="checkout.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap mast">
+    <span class="brand"><b aria-hidden="true">+</b> Аптека рядом</span>
+    <span class="badge">Учебное демо</span>
+  </div></header>
+  <div class="wrap layout">
+    <main id="screen" aria-labelledby="title"></main>
+    <aside>
+      <section class="panel">
+        <h2>Ваш заказ</h2>
+        <div id="summary"></div>
+        <button type="button" class="secondary" data-action="cart">Открыть корзину</button>
+      </section>
+      <section class="panel demo">
+        <h2>Показ на защите</h2>
+        <label for="scenario">Сценарий</label>
+        <select id="scenario">
+          <option value="A">A · Успешный заказ</option><option value="B">B · Товар закончился</option>
+          <option value="C">C · Неверный адрес</option><option value="D">D · Платёж отклонён</option>
+          <option value="E">E · Статус оплаты неизвестен</option><option value="F">F · Сбой сети</option>
+          <option value="G">G · Требуется рецепт</option><option value="H">H · Задержка доставки</option>
+        </select>
+        <button type="button" class="secondary" data-action="reset">Начать сценарий</button>
+        <p>Используйте только демонстрационные данные.</p>
+      </section>
+    </aside>
+  </div>
+  <footer class="wrap"><button type="button" class="link" data-action="help">Нужна помощь?</button></footer>
+</body>
+</html>

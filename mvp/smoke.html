@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>MVP smoke test</title>
+<pre id="report">RUNNING</pre>
+<iframe title="MVP under test" width="375" height="700"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const report = document.querySelector('#report');
+frame.addEventListener('load', async () => {
+  const doc = frame.contentDocument;
+  const action = key => doc.querySelector('[data-action="' + key + '"]').click();
+  const submit = id => doc.querySelector('#' + id).requestSubmit();
+  const heading = expected => {
+    const actual = doc.querySelector('h1').textContent;
+    if (actual !== expected) throw new Error('Expected ' + expected + ', got ' + actual);
+  };
+  const start = letter => { doc.querySelector('#scenario').value = letter; action('reset'); };
+  const wait = async expected => {
+    for (let i = 0; i < 40; i++) {
+      if (doc.querySelector('h1').textContent === expected) return;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    heading(expected);
+  };
+  try {
+    start('A');
+    doc.querySelector('#query').value = 'парацетамол';
+    submit('search'); heading('Результаты поиска');
+    action('product-0'); action('add'); heading('Корзина');
+    action('plus-0'); action('minus-0');
+    action('address'); submit('address-form'); submit('delivery-form'); submit('payment-form');
+    const pay = doc.querySelector('[data-action="pay"]');
+    pay.click(); pay.click(); heading('Обрабатываем оплату');
+    await wait('Заказ принят'); action('tracking'); heading('Ваш заказ');
+    action('cancel'); action('refund'); heading('Возврат запрошен');
+    action('confirm-refund'); heading('Возврат подтверждён');
+    start('B'); heading('Парацетамол');
+    if (doc.querySelector('[data-action="add"]')) throw new Error('Out-of-stock purchase enabled');
+    start('C'); submit('address-form');
+    if (!doc.querySelector('#address[aria-invalid=true]') || !doc.querySelector('#address').value)
+      throw new Error('Missing inline address error or lost address');
+    doc.querySelector('#address').value = 'Алматы, ул. Учебная, 12';
+    submit('address-form'); heading('Выберите доставку');
+    start('D'); action('pay'); await wait('Оплата не прошла'); action('payment'); heading('Способ оплаты');
+    doc.querySelector('[name="method"][value="1"]').checked = true;
+    submit('payment-form'); action('pay'); await wait('Заказ принят');
+    start('E'); action('pay'); await wait('Проверяем статус оплаты');
+    const id = doc.querySelector('#screen strong').textContent;
+    action('check'); action('check');
+    if (doc.querySelector('#screen strong').textContent !== id || doc.querySelector('[data-action="pay"]'))
+      throw new Error('Unknown operation was replaced or can be paid again');
+    action('help'); action('return'); heading('Проверяем статус оплаты');
+    action('confirm'); heading('Заказ принят');
+    start('F'); doc.querySelector('#query').value = 'пластырь'; submit('search'); heading('Нет соединения');
+    action('retry'); heading('Результаты поиска');
+    if (!doc.querySelector('[data-action="product-1"]')) throw new Error('Search context lost');
+    start('G'); heading('Рецептурный товар');
+    if (doc.querySelector('[data-action="add"]')) throw new Error('Prescription purchase enabled');
+    start('H'); action('pay'); await wait('Заказ принят'); action('tracking');
+    if (!doc.querySelector('.notice').textContent.includes('задерживается')) throw new Error('Delay missing');
+    action('recover'); heading('Ваш заказ');
+    if (doc.documentElement.scrollWidth > doc.documentElement.clientWidth) throw new Error('Mobile overflow');
+    report.textContent = 'PASS — A–H, cart, help, refund, payment identity, mobile width';
+  } catch (error) {
+    report.textContent = 'FAIL — ' + error.message;
+  }
+}, { once: true });
+frame.src = 'index.html';
+</script>
+</html>
