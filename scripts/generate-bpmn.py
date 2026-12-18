@@ -47,7 +47,7 @@ def route(a,b,obstacles,width):
     return compressed
 models=[]
 # Node format: id, type, label, lane index, column, optional vertical offset.
-def model(key,title,nodes,edges,external=None,messages=None):
+def model(key,title,nodes,edges,external=None,messages=None,layout=None):
     p=el(root,'bpmn:process',id=key,name=title,isExecutable='false')
     el(p,'bpmn:documentation').text='Conceptual HCI process. User=buyer; Service=pharmacy staff and service adapters; Script/System=local deterministic automation. API tasks include technical retries with the same operation ID; business outcomes use explicit gateways.'
     ls=el(p,'bpmn:laneSet',id=key+'_lanes')
@@ -68,6 +68,8 @@ def model(key,title,nodes,edges,external=None,messages=None):
         el(lanes[l],'bpmn:flowNodeRef').text=id
         w,h=(42,42) if 'Event' in t else ((54,54) if 'Gateway' in t else (186,86))
         x=130+c*255;y=45+l*310+105+(dy[0] if dy else 0)+(86-h)/2
+        if layout:
+            cx,cy=layout['centers'][row[0]];x,y=cx-w/2,cy-h/2
         bounds[id]=(x,y,w,h)
     for i,row in enumerate(edges):
         s,t,*rest=row;s=key+'_'+s;t=key+'_'+t
@@ -91,9 +93,18 @@ def model(key,title,nodes,edges,external=None,messages=None):
     for id,b in bounds.items():
         sh=shape(id,b)
         if nm[id].tag.endswith(('Event','Gateway')):
-            lb=el(sh,'bpmndi:BPMNLabel');el(lb,'dc:Bounds',x=b[0]-48,y=b[1]+b[3]+8,width=b[2]+96,height=56)
+            above=layout and id[len(key)+1:] in layout['names_above']
+            lb=el(sh,'bpmndi:BPMNLabel');el(lb,'dc:Bounds',x=b[0]-48,y=b[1]-24 if above else b[1]+b[3]+8,width=b[2]+96,height=16 if above else 56)
     used_labels=[]
     for i,(s,t,*rest) in enumerate(edges):
+        if layout:
+            # Hand-placed overview: explicit waypoints and label positions, no shared segments.
+            pts,lab=layout['edges'][(s,t)];fid=key+'_f'+str(i)
+            ed=el(plane,'bpmndi:BPMNEdge',id=fid+'_di',bpmnElement=fid)
+            for x,y in pts:el(ed,'di:waypoint',x=x,y=y)
+            if lab:
+                lb=el(ed,'bpmndi:BPMNLabel');el(lb,'dc:Bounds',x=lab[0],y=lab[1],width=lab[2],height=16)
+            continue
         s=key+'_'+s;t=key+'_'+t;a=bounds[s];b=bounds[t]
         ax,ay,aw,ah=a;bx,by,bw,bh=b
         # Dedicated low/high routing channels protect task boxes from crossing lines.
@@ -125,9 +136,31 @@ def model(key,title,nodes,edges,external=None,messages=None):
         for x,y in [a,(a[0],1000),(b[0],1000),b]:el(ed,'di:waypoint',x=x,y=y)
     models.append({'id':key,'title':title,'nodes':len(nodes),'flows':len(edges),'diagram':key+'_diagram'})
 
+ORDER_LAYOUT={
+'centers':{'start':(150,195),'catalog':(340,195),'hascart':(540,195),'nocart':(700,195),'savecart':(540,815),'eligible':(780,505),'allowed':(980,505),'stop':(1150,505),'checkout':(980,195),'ready':(1300,195),'draft':(1300,815),'exit':(1480,815),'pay':(1500,505),'paid':(1700,505),'wait':(1700,815),'pending':(1880,815),'track':(2080,815),'fulfil':(2300,505),'end':(2490,505)},
+'names_above':{'hascart','ready','paid'},
+'edges':{
+('start','catalog'):([(171,195),(247,195)],None),
+('catalog','hascart'):([(433,195),(513,195)],None),
+('hascart','nocart'):([(567,195),(679,195)],(603,174,40)),
+('hascart','savecart'):([(540,222),(540,772)],(550,245,40)),
+('savecart','eligible'):([(633,815),(780,815),(780,548)],None),
+('eligible','allowed'):([(873,505),(953,505)],None),
+('allowed','stop'):([(1007,505),(1129,505)],(1048,484,40)),
+('allowed','checkout'):([(980,478),(980,238)],(990,435,40)),
+('checkout','ready'):([(1073,195),(1273,195)],None),
+('ready','pay'):([(1327,195),(1500,195),(1500,462)],(1390,174,40)),
+('ready','draft'):([(1300,222),(1300,772)],(1310,245,40)),
+('draft','exit'):([(1393,815),(1459,815)],None),
+('pay','paid'):([(1593,505),(1673,505)],None),
+('paid','wait'):([(1700,532),(1700,772)],(1710,560,130)),
+('wait','pending'):([(1793,815),(1859,815)],None),
+('paid','track'):([(1727,505),(2080,505),(2080,772)],(1880,484,40)),
+('track','fulfil'):([(2173,815),(2300,815),(2300,548)],None),
+('fulfil','end'):([(2393,505),(2469,505)],None)}}
 model('Order','Интернет-аптека · Заказ от поиска до доставки',[
-('start','startEvent','Нужен товар',0,0),('catalog','call:Catalog','01 · Выбор товара',0,1),('hascart','exclusiveGateway','Корзина сформирована?',0,2,0),('eligible','call:Eligibility','02 · Наличие и рецепт',1,3),('allowed','exclusiveGateway','Продажа допустима?',1,4),('stop','endEvent','Покупка остановлена; помощь',0,5,-60),('checkout','call:Checkout','03 · Адрес, доставка, проверка',0,5,95),('ready','exclusiveGateway','Готов к оплате?',0,6,95),('exit','endEvent','Выход; корзина сохранена',0,7,-60),('pay','call:Payment','04 · Оплата и заказ',1,7),('paid','exclusiveGateway','Заказ подтверждён?',1,8),('pending','endEvent','Ожидается проверка; ID операции',2,9),('fulfil','call:Fulfilment','05 · Исполнение / возврат',1,9),('end','endEvent','Завершено: доставка или отмена',1,10)],
-[('start','catalog'),('catalog','hascart'),('hascart','eligible','Да'),('hascart','exit','Нет'),('eligible','allowed'),('allowed','stop','Нет'),('allowed','checkout','Да'),('checkout','ready'),('ready','exit','Нет'),('ready','pay','Да'),('pay','paid'),('paid','pending','Нет / неизвестно'),('paid','fulfil','Да'),('fulfil','end')])
+('start','startEvent','Нужен товар',0,0),('catalog','call:Catalog','01 · Выбор товара',0,1),('hascart','exclusiveGateway','Корзина сформирована?',0,2),('nocart','endEvent','Выход без заказа',0,3),('savecart','scriptTask','Сохранить корзину на устройстве',2,2),('eligible','call:Eligibility','02 · Наличие и рецепт',1,3),('allowed','exclusiveGateway','Продажа допустима?',1,4),('stop','endEvent','Покупка остановлена; помощь',1,5),('checkout','call:Checkout','03 · Адрес, доставка, проверка',0,4),('ready','exclusiveGateway','Готов к оплате?',0,5),('draft','scriptTask','Сохранить корзину и адрес как черновик',2,5),('exit','endEvent','Выход; корзина сохранена',2,6),('pay','call:Payment','04 · Оплата и заказ',1,6),('paid','exclusiveGateway','Заказ подтверждён?',1,7),('wait','scriptTask','Показать «оплата не подтверждена» и ID операции',2,7),('pending','endEvent','Заказ не подтверждён; помощь',2,8),('track','scriptTask','Очистить корзину; включить отслеживание',2,9),('fulfil','call:Fulfilment','05 · Исполнение / возврат',1,10),('end','endEvent','Завершено: доставка или отмена',1,11)],
+[('start','catalog'),('catalog','hascart'),('hascart','savecart','Да'),('hascart','nocart','Нет'),('savecart','eligible'),('eligible','allowed'),('allowed','stop','Нет'),('allowed','checkout','Да'),('checkout','ready'),('ready','draft','Нет'),('draft','exit'),('ready','pay','Да'),('pay','paid'),('paid','wait','Нет / неизвестно'),('wait','pending'),('paid','track','Да'),('track','fulfil'),('fulfil','end')],layout=ORDER_LAYOUT)
 model('Catalog','01 · Поиск и корзина',[
 ('start','startEvent','Начало поиска',0,0),('query','userTask','Ввести название / выбрать категорию',0,1),('search','serviceTask','Получить каталог',1,2),('found','exclusiveGateway','Ответ каталога?',1,3),('empty','userTask','Исправить запрос / открыть помощь',0,4,-50),('retry','userTask','Сохранённый запрос: повторить / выйти',0,4,105),('choice','exclusiveGateway','Повторить?',0,5,105),('exit','endEvent','Выход без заказа',0,6,105),('product','userTask','Проверить форму, дозировку, цену',0,6,-50),('cart','userTask','Выбрать количество; добавить в корзину',0,7,-50),('end','endEvent','Корзина сформирована',0,8,-50)],
 [('start','query'),('query','search'),('search','found'),('found','product','Есть'),('found','empty','Нет результатов'),('found','retry','Ошибка / offline'),('empty','query'),('retry','choice'),('choice','search','Да'),('choice','exit','Нет'),('product','cart'),('cart','end')])
@@ -156,5 +189,5 @@ for node in root.iter():
         for c in sorted(refs,key=lambda c:0 if c.tag.endswith('incoming') else 1):
             node.insert(offset,c);offset+=1
 Path('diagrams/pharmacy-order.bpmn').write_bytes(E.tostring(root,pretty_print=True,xml_declaration=True,encoding='UTF-8'))
-Path('diagrams/bpmn-manifest.json').write_text(json.dumps(models,ensure_ascii=False,indent=2)+'\n')
+Path('diagrams/bpmn-manifest.json').write_text(json.dumps(models,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print('Generated',len(models),'BPMN diagrams')

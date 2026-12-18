@@ -2,8 +2,8 @@
   {
     "id": "Order",
     "title": "Интернет-аптека · Заказ от поиска до доставки",
-    "nodes": 14,
-    "flows": 14,
+    "nodes": 19,
+    "flows": 18,
     "diagram": "Order_diagram"
   },
   {

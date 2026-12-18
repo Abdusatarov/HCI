@@ -64,8 +64,29 @@ flowchart TD
  RF -->|Да| EE([Отменено: возврат подтверждён])
  H -. Помощь доступна на всех шагах .-> HELP[S29 Помощь: вернуться к сохранённому шагу]
  HELP --> S
+ H -->|Профиль, по желанию| LG[S38 Вход по номеру телефона]
+ LG -->|Нет аккаунта| RN[S39 Регистрация: имя и телефон]
+ LG -->|Продолжить без входа| H
+ LG --> CD[S40 Код из SMS]
+ RN --> CD
+ CD --> CQ{Код верный?}
+ CQ -->|Нет| CW[S41 Код не подошёл: номер сохранён]
+ CW --> CD
+ CQ -->|Да| PA[S42 Профиль]
+ PA --> OR[S43 Мои заказы]
+ PA --> AD[S44 Мои адреса]
+ PA --> FV[S45 Избранное]
+ PA --> PD[S46 Личные данные]
+ PA --> LO[S47 Подтверждение выхода]
+ OR -->|Отследить| T
+ OR -->|Повторить заказ| C
+ AD -->|Доставить сюда| A
+ FV --> P
+ PD -->|Сохранить| PA
+ LO -->|Остаться| PA
+ LO -->|Выйти| LG
  classDef default fill:#f6faf9,stroke:#27776b,color:#102e2a
  classDef decision fill:#fff5da,stroke:#94701b,color:#392d0c
  classDef problem fill:#fff1ef,stroke:#b44336,color:#5e231c
- class R,ST,RG,CC,AV,PG,TG,CG,RF decision
- class E,N,O,RH,RW,CE,AE,DE,SE,PF,PU,PP,DL,RE,RP problem
+ class R,ST,RG,CC,AV,PG,TG,CG,RF,CQ decision
+ class E,N,O,RH,RW,CE,AE,DE,SE,PF,PU,PP,DL,RE,RP,CW problem

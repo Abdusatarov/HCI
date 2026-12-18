@@ -7,21 +7,26 @@
         <bpmn:flowNodeRef>Order_start</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_catalog</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_hascart</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Order_stop</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Order_nocart</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_checkout</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_ready</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Order_exit</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Order_lane1" name="Service · Аптека / интеграции">
         <bpmn:flowNodeRef>Order_eligible</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_allowed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Order_stop</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_pay</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_paid</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_fulfil</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_end</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Order_lane2" name="Script/System · Автоматизация">
+        <bpmn:flowNodeRef>Order_savecart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Order_draft</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Order_exit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Order_wait</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Order_pending</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Order_track</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="Order_start" name="Нужен товар">
@@ -36,80 +41,106 @@
       <bpmn:outgoing>Order_f2</bpmn:outgoing>
       <bpmn:outgoing>Order_f3</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:callActivity id="Order_eligible" name="02 · Наличие и рецепт" calledElement="Eligibility">
+    <bpmn:endEvent id="Order_nocart" name="Выход без заказа">
+      <bpmn:incoming>Order_f3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:scriptTask id="Order_savecart" name="Сохранить корзину на устройстве" scriptFormat="text/plain">
       <bpmn:incoming>Order_f2</bpmn:incoming>
       <bpmn:outgoing>Order_f4</bpmn:outgoing>
-    </bpmn:callActivity>
-    <bpmn:exclusiveGateway id="Order_allowed" name="Продажа допустима?">
+      <bpmn:script>Design specification: Сохранить корзину на устройстве</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:callActivity id="Order_eligible" name="02 · Наличие и рецепт" calledElement="Eligibility">
       <bpmn:incoming>Order_f4</bpmn:incoming>
       <bpmn:outgoing>Order_f5</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:exclusiveGateway id="Order_allowed" name="Продажа допустима?">
+      <bpmn:incoming>Order_f5</bpmn:incoming>
       <bpmn:outgoing>Order_f6</bpmn:outgoing>
+      <bpmn:outgoing>Order_f7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:endEvent id="Order_stop" name="Покупка остановлена; помощь">
-      <bpmn:incoming>Order_f5</bpmn:incoming>
+      <bpmn:incoming>Order_f6</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:callActivity id="Order_checkout" name="03 · Адрес, доставка, проверка" calledElement="Checkout">
-      <bpmn:incoming>Order_f6</bpmn:incoming>
-      <bpmn:outgoing>Order_f7</bpmn:outgoing>
-    </bpmn:callActivity>
-    <bpmn:exclusiveGateway id="Order_ready" name="Готов к оплате?">
       <bpmn:incoming>Order_f7</bpmn:incoming>
       <bpmn:outgoing>Order_f8</bpmn:outgoing>
-      <bpmn:outgoing>Order_f9</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="Order_exit" name="Выход; корзина сохранена">
-      <bpmn:incoming>Order_f3</bpmn:incoming>
+    </bpmn:callActivity>
+    <bpmn:exclusiveGateway id="Order_ready" name="Готов к оплате?">
       <bpmn:incoming>Order_f8</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:callActivity id="Order_pay" name="04 · Оплата и заказ" calledElement="Payment">
+      <bpmn:outgoing>Order_f9</bpmn:outgoing>
+      <bpmn:outgoing>Order_f11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:scriptTask id="Order_draft" name="Сохранить корзину и адрес как черновик" scriptFormat="text/plain">
       <bpmn:incoming>Order_f9</bpmn:incoming>
       <bpmn:outgoing>Order_f10</bpmn:outgoing>
+      <bpmn:script>Design specification: Сохранить корзину и адрес как черновик</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:endEvent id="Order_exit" name="Выход; корзина сохранена">
+      <bpmn:incoming>Order_f10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:callActivity id="Order_pay" name="04 · Оплата и заказ" calledElement="Payment">
+      <bpmn:incoming>Order_f11</bpmn:incoming>
+      <bpmn:outgoing>Order_f12</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:exclusiveGateway id="Order_paid" name="Заказ подтверждён?">
-      <bpmn:incoming>Order_f10</bpmn:incoming>
-      <bpmn:outgoing>Order_f11</bpmn:outgoing>
-      <bpmn:outgoing>Order_f12</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="Order_pending" name="Ожидается проверка; ID операции">
-      <bpmn:incoming>Order_f11</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:callActivity id="Order_fulfil" name="05 · Исполнение / возврат" calledElement="Fulfilment">
       <bpmn:incoming>Order_f12</bpmn:incoming>
       <bpmn:outgoing>Order_f13</bpmn:outgoing>
+      <bpmn:outgoing>Order_f15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:scriptTask id="Order_wait" name="Показать «оплата не подтверждена» и ID операции" scriptFormat="text/plain">
+      <bpmn:incoming>Order_f13</bpmn:incoming>
+      <bpmn:outgoing>Order_f14</bpmn:outgoing>
+      <bpmn:script>Design specification: Показать «оплата не подтверждена» и ID операции</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:endEvent id="Order_pending" name="Заказ не подтверждён; помощь">
+      <bpmn:incoming>Order_f14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:scriptTask id="Order_track" name="Очистить корзину; включить отслеживание" scriptFormat="text/plain">
+      <bpmn:incoming>Order_f15</bpmn:incoming>
+      <bpmn:outgoing>Order_f16</bpmn:outgoing>
+      <bpmn:script>Design specification: Очистить корзину; включить отслеживание</bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:callActivity id="Order_fulfil" name="05 · Исполнение / возврат" calledElement="Fulfilment">
+      <bpmn:incoming>Order_f16</bpmn:incoming>
+      <bpmn:outgoing>Order_f17</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:endEvent id="Order_end" name="Завершено: доставка или отмена">
-      <bpmn:incoming>Order_f13</bpmn:incoming>
+      <bpmn:incoming>Order_f17</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="Order_f0" sourceRef="Order_start" targetRef="Order_catalog"/>
     <bpmn:sequenceFlow id="Order_f1" sourceRef="Order_catalog" targetRef="Order_hascart"/>
-    <bpmn:sequenceFlow id="Order_f2" sourceRef="Order_hascart" targetRef="Order_eligible" name="Да">
+    <bpmn:sequenceFlow id="Order_f2" sourceRef="Order_hascart" targetRef="Order_savecart" name="Да">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">outcome = "Да"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Order_f3" sourceRef="Order_hascart" targetRef="Order_exit" name="Нет">
+    <bpmn:sequenceFlow id="Order_f3" sourceRef="Order_hascart" targetRef="Order_nocart" name="Нет">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">outcome = "Нет"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Order_f4" sourceRef="Order_eligible" targetRef="Order_allowed"/>
-    <bpmn:sequenceFlow id="Order_f5" sourceRef="Order_allowed" targetRef="Order_stop" name="Нет">
+    <bpmn:sequenceFlow id="Order_f4" sourceRef="Order_savecart" targetRef="Order_eligible"/>
+    <bpmn:sequenceFlow id="Order_f5" sourceRef="Order_eligible" targetRef="Order_allowed"/>
+    <bpmn:sequenceFlow id="Order_f6" sourceRef="Order_allowed" targetRef="Order_stop" name="Нет">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">outcome = "Нет"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Order_f6" sourceRef="Order_allowed" targetRef="Order_checkout" name="Да">
+    <bpmn:sequenceFlow id="Order_f7" sourceRef="Order_allowed" targetRef="Order_checkout" name="Да">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">outcome = "Да"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Order_f7" sourceRef="Order_checkout" targetRef="Order_ready"/>
-    <bpmn:sequenceFlow id="Order_f8" sourceRef="Order_ready" targetRef="Order_exit" name="Нет">
+    <bpmn:sequenceFlow id="Order_f8" sourceRef="Order_checkout" targetRef="Order_ready"/>
+    <bpmn:sequenceFlow id="Order_f9" sourceRef="Order_ready" targetRef="Order_draft" name="Нет">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">outcome = "Нет"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Order_f9" sourceRef="Order_ready" targetRef="Order_pay" name="Да">
+    <bpmn:sequenceFlow id="Order_f10" sourceRef="Order_draft" targetRef="Order_exit"/>
+    <bpmn:sequenceFlow id="Order_f11" sourceRef="Order_ready" targetRef="Order_pay" name="Да">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">outcome = "Да"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Order_f10" sourceRef="Order_pay" targetRef="Order_paid"/>
-    <bpmn:sequenceFlow id="Order_f11" sourceRef="Order_paid" targetRef="Order_pending" name="Нет / неизвестно">
+    <bpmn:sequenceFlow id="Order_f12" sourceRef="Order_pay" targetRef="Order_paid"/>
+    <bpmn:sequenceFlow id="Order_f13" sourceRef="Order_paid" targetRef="Order_wait" name="Нет / неизвестно">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">outcome = "Нет / неизвестно"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Order_f12" sourceRef="Order_paid" targetRef="Order_fulfil" name="Да">
+    <bpmn:sequenceFlow id="Order_f14" sourceRef="Order_wait" targetRef="Order_pending"/>
+    <bpmn:sequenceFlow id="Order_f15" sourceRef="Order_paid" targetRef="Order_track" name="Да">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">outcome = "Да"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Order_f13" sourceRef="Order_fulfil" targetRef="Order_end"/>
+    <bpmn:sequenceFlow id="Order_f16" sourceRef="Order_track" targetRef="Order_fulfil"/>
+    <bpmn:sequenceFlow id="Order_f17" sourceRef="Order_fulfil" targetRef="Order_end"/>
   </bpmn:process>
   <bpmn:collaboration id="Order_collab">
     <bpmn:participant id="Order_pool" name="Интернет-аптека · Заказ от поиска до доставки" processRef="Order"/>
@@ -820,181 +851,203 @@
   <bpmndi:BPMNDiagram id="Order_diagram" name="Интернет-аптека · Заказ от поиска до доставки">
     <bpmndi:BPMNPlane id="Order_plane" bpmnElement="Order_collab">
       <bpmndi:BPMNShape id="Order_pool_di" bpmnElement="Order_pool" isHorizontal="true">
-        <dc:Bounds x="0" y="40" width="2842" height="930"/>
+        <dc:Bounds x="0" y="40" width="2631.0" height="930"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_lane0_di" bpmnElement="Order_lane0" isHorizontal="true">
-        <dc:Bounds x="30" y="40" width="2812" height="310"/>
+        <dc:Bounds x="30" y="40" width="2601.0" height="310"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_lane1_di" bpmnElement="Order_lane1" isHorizontal="true">
-        <dc:Bounds x="30" y="350" width="2812" height="310"/>
+        <dc:Bounds x="30" y="350" width="2601.0" height="310"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_lane2_di" bpmnElement="Order_lane2" isHorizontal="true">
-        <dc:Bounds x="30" y="660" width="2812" height="310"/>
+        <dc:Bounds x="30" y="660" width="2601.0" height="310"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_start_di" bpmnElement="Order_start">
-        <dc:Bounds x="130" y="172.0" width="42" height="42"/>
+        <dc:Bounds x="129.0" y="174.0" width="42" height="42"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="82" y="222.0" width="138" height="56"/>
+          <dc:Bounds x="81.0" y="224.0" width="138" height="56"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_catalog_di" bpmnElement="Order_catalog">
-        <dc:Bounds x="385" y="150.0" width="186" height="86"/>
+        <dc:Bounds x="247.0" y="152.0" width="186" height="86"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_hascart_di" bpmnElement="Order_hascart">
-        <dc:Bounds x="640" y="166.0" width="54" height="54"/>
+        <dc:Bounds x="513.0" y="168.0" width="54" height="54"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="592" y="228.0" width="150" height="56"/>
+          <dc:Bounds x="465.0" y="144.0" width="150" height="16"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Order_nocart_di" bpmnElement="Order_nocart">
+        <dc:Bounds x="679.0" y="174.0" width="42" height="42"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="631.0" y="224.0" width="138" height="56"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Order_savecart_di" bpmnElement="Order_savecart">
+        <dc:Bounds x="447.0" y="772.0" width="186" height="86"/>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_eligible_di" bpmnElement="Order_eligible">
-        <dc:Bounds x="895" y="460.0" width="186" height="86"/>
+        <dc:Bounds x="687.0" y="462.0" width="186" height="86"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_allowed_di" bpmnElement="Order_allowed">
-        <dc:Bounds x="1150" y="476.0" width="54" height="54"/>
+        <dc:Bounds x="953.0" y="478.0" width="54" height="54"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1102" y="538.0" width="150" height="56"/>
+          <dc:Bounds x="905.0" y="540.0" width="150" height="56"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_stop_di" bpmnElement="Order_stop">
-        <dc:Bounds x="1405" y="112.0" width="42" height="42"/>
+        <dc:Bounds x="1129.0" y="484.0" width="42" height="42"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1357" y="162.0" width="138" height="56"/>
+          <dc:Bounds x="1081.0" y="534.0" width="138" height="56"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_checkout_di" bpmnElement="Order_checkout">
-        <dc:Bounds x="1405" y="245.0" width="186" height="86"/>
+        <dc:Bounds x="887.0" y="152.0" width="186" height="86"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_ready_di" bpmnElement="Order_ready">
-        <dc:Bounds x="1660" y="261.0" width="54" height="54"/>
+        <dc:Bounds x="1273.0" y="168.0" width="54" height="54"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1612" y="323.0" width="150" height="56"/>
+          <dc:Bounds x="1225.0" y="144.0" width="150" height="16"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Order_draft_di" bpmnElement="Order_draft">
+        <dc:Bounds x="1207.0" y="772.0" width="186" height="86"/>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_exit_di" bpmnElement="Order_exit">
-        <dc:Bounds x="1915" y="112.0" width="42" height="42"/>
+        <dc:Bounds x="1459.0" y="794.0" width="42" height="42"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1867" y="162.0" width="138" height="56"/>
+          <dc:Bounds x="1411.0" y="844.0" width="138" height="56"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_pay_di" bpmnElement="Order_pay">
-        <dc:Bounds x="1915" y="460.0" width="186" height="86"/>
+        <dc:Bounds x="1407.0" y="462.0" width="186" height="86"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_paid_di" bpmnElement="Order_paid">
-        <dc:Bounds x="2170" y="476.0" width="54" height="54"/>
+        <dc:Bounds x="1673.0" y="478.0" width="54" height="54"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2122" y="538.0" width="150" height="56"/>
+          <dc:Bounds x="1625.0" y="454.0" width="150" height="16"/>
         </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Order_wait_di" bpmnElement="Order_wait">
+        <dc:Bounds x="1607.0" y="772.0" width="186" height="86"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_pending_di" bpmnElement="Order_pending">
-        <dc:Bounds x="2425" y="792.0" width="42" height="42"/>
+        <dc:Bounds x="1859.0" y="794.0" width="42" height="42"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2377" y="842.0" width="138" height="56"/>
+          <dc:Bounds x="1811.0" y="844.0" width="138" height="56"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Order_track_di" bpmnElement="Order_track">
+        <dc:Bounds x="1987.0" y="772.0" width="186" height="86"/>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_fulfil_di" bpmnElement="Order_fulfil">
-        <dc:Bounds x="2425" y="460.0" width="186" height="86"/>
+        <dc:Bounds x="2207.0" y="462.0" width="186" height="86"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Order_end_di" bpmnElement="Order_end">
-        <dc:Bounds x="2680" y="482.0" width="42" height="42"/>
+        <dc:Bounds x="2469.0" y="484.0" width="42" height="42"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2632" y="532.0" width="138" height="56"/>
+          <dc:Bounds x="2421.0" y="534.0" width="138" height="56"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Order_f0_di" bpmnElement="Order_f0">
-        <di:waypoint x="172" y="193.0"/>
-        <di:waypoint x="385" y="193.0"/>
+        <di:waypoint x="171" y="195"/>
+        <di:waypoint x="247" y="195"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f1_di" bpmnElement="Order_f1">
-        <di:waypoint x="571" y="193.0"/>
-        <di:waypoint x="640" y="193.0"/>
+        <di:waypoint x="433" y="195"/>
+        <di:waypoint x="513" y="195"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f2_di" bpmnElement="Order_f2">
-        <di:waypoint x="694" y="193.0"/>
-        <di:waypoint x="875" y="193.0"/>
-        <di:waypoint x="875" y="503.0"/>
-        <di:waypoint x="895" y="503.0"/>
+        <di:waypoint x="540" y="222"/>
+        <di:waypoint x="540" y="772"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="820.0" y="310.0" width="130" height="38"/>
+          <dc:Bounds x="550" y="245" width="40" height="16"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f3_di" bpmnElement="Order_f3">
-        <di:waypoint x="694" y="193.0"/>
-        <di:waypoint x="714" y="193.0"/>
-        <di:waypoint x="714" y="99.0"/>
-        <di:waypoint x="1895" y="99.0"/>
-        <di:waypoint x="1895" y="133.0"/>
-        <di:waypoint x="1915" y="133.0"/>
+        <di:waypoint x="567" y="195"/>
+        <di:waypoint x="679" y="195"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1249.5" y="61.0" width="130" height="38"/>
+          <dc:Bounds x="603" y="174" width="40" height="16"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f4_di" bpmnElement="Order_f4">
-        <di:waypoint x="1081" y="503.0"/>
-        <di:waypoint x="1150" y="503.0"/>
+        <di:waypoint x="633" y="815"/>
+        <di:waypoint x="780" y="815"/>
+        <di:waypoint x="780" y="548"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f5_di" bpmnElement="Order_f5">
-        <di:waypoint x="1204" y="503.0"/>
-        <di:waypoint x="1224" y="503.0"/>
-        <di:waypoint x="1224" y="133.0"/>
-        <di:waypoint x="1405" y="133.0"/>
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1169.0" y="280.0" width="130" height="38"/>
-        </bpmndi:BPMNLabel>
+        <di:waypoint x="873" y="505"/>
+        <di:waypoint x="953" y="505"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f6_di" bpmnElement="Order_f6">
-        <di:waypoint x="1204" y="503.0"/>
-        <di:waypoint x="1224" y="503.0"/>
-        <di:waypoint x="1224" y="288.0"/>
-        <di:waypoint x="1405" y="288.0"/>
+        <di:waypoint x="1007" y="505"/>
+        <di:waypoint x="1129" y="505"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1169.0" y="357.5" width="130" height="38"/>
+          <dc:Bounds x="1048" y="484" width="40" height="16"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f7_di" bpmnElement="Order_f7">
-        <di:waypoint x="1591" y="288.0"/>
-        <di:waypoint x="1660" y="288.0"/>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Order_f8_di" bpmnElement="Order_f8">
-        <di:waypoint x="1714" y="288.0"/>
-        <di:waypoint x="1734" y="288.0"/>
-        <di:waypoint x="1734" y="133.0"/>
-        <di:waypoint x="1915" y="133.0"/>
+        <di:waypoint x="980" y="478"/>
+        <di:waypoint x="980" y="238"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1769.5" y="95.0" width="130" height="38"/>
+          <dc:Bounds x="990" y="435" width="40" height="16"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Order_f8_di" bpmnElement="Order_f8">
+        <di:waypoint x="1073" y="195"/>
+        <di:waypoint x="1273" y="195"/>
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f9_di" bpmnElement="Order_f9">
-        <di:waypoint x="1714" y="288.0"/>
-        <di:waypoint x="1895" y="288.0"/>
-        <di:waypoint x="1895" y="503.0"/>
-        <di:waypoint x="1915" y="503.0"/>
+        <di:waypoint x="1300" y="222"/>
+        <di:waypoint x="1300" y="772"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1840.0" y="357.5" width="130" height="38"/>
+          <dc:Bounds x="1310" y="245" width="40" height="16"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f10_di" bpmnElement="Order_f10">
-        <di:waypoint x="2101" y="503.0"/>
-        <di:waypoint x="2170" y="503.0"/>
+        <di:waypoint x="1393" y="815"/>
+        <di:waypoint x="1459" y="815"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f11_di" bpmnElement="Order_f11">
-        <di:waypoint x="2224" y="503.0"/>
-        <di:waypoint x="2405" y="503.0"/>
-        <di:waypoint x="2405" y="813.0"/>
-        <di:waypoint x="2425" y="813.0"/>
+        <di:waypoint x="1327" y="195"/>
+        <di:waypoint x="1500" y="195"/>
+        <di:waypoint x="1500" y="462"/>
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2350.0" y="620.0" width="130" height="38"/>
+          <dc:Bounds x="1390" y="174" width="40" height="16"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f12_di" bpmnElement="Order_f12">
-        <di:waypoint x="2224" y="503.0"/>
-        <di:waypoint x="2425" y="503.0"/>
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2269.5" y="465.0" width="130" height="38"/>
-        </bpmndi:BPMNLabel>
+        <di:waypoint x="1593" y="505"/>
+        <di:waypoint x="1673" y="505"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Order_f13_di" bpmnElement="Order_f13">
-        <di:waypoint x="2611" y="503.0"/>
-        <di:waypoint x="2680" y="503.0"/>
+        <di:waypoint x="1700" y="532"/>
+        <di:waypoint x="1700" y="772"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1710" y="560" width="130" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Order_f14_di" bpmnElement="Order_f14">
+        <di:waypoint x="1793" y="815"/>
+        <di:waypoint x="1859" y="815"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Order_f15_di" bpmnElement="Order_f15">
+        <di:waypoint x="1727" y="505"/>
+        <di:waypoint x="2080" y="505"/>
+        <di:waypoint x="2080" y="772"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1880" y="484" width="40" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Order_f16_di" bpmnElement="Order_f16">
+        <di:waypoint x="2173" y="815"/>
+        <di:waypoint x="2300" y="815"/>
+        <di:waypoint x="2300" y="548"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Order_f17_di" bpmnElement="Order_f17">
+        <di:waypoint x="2393" y="505"/>
+        <di:waypoint x="2469" y="505"/>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

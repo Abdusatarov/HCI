@@ -1,6 +1,6 @@
 # Screen / Trigger / State / User Action / Next State
 
-Информационная архитектура: Home → Search/Category → Product Detail → Cart → Checkout (Address, Delivery, Payment, Review) → Processing → Order Success → Tracking; Help доступна с каждого этапа. Account опционален и исключён из текущего scope.
+Информационная архитектура: Home → Search/Category → Product Detail → Cart → Checkout (Address, Delivery, Payment, Review) → Processing → Order Success → Tracking; Help доступна с каждого этапа. Account опционален, купить можно без входа; экраны S34–S47 описаны в [new-screens.md](new-screens.md).
 
 ID совпадают с User Flow и локальными макетами. Нативная сборка экранов Figma выполнена через Scripter после исчерпания лимита connector: 33 mobile + 3 desktop, launcher A–H и реакций на экземплярах компонентов. Переходы демонстрируют заранее подготовленные состояния, а не запросы к API. Облачная проверка и экспорт требуют завершения текущей синхронизации Figma.
 

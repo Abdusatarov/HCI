@@ -3,7 +3,7 @@ from pathlib import Path
 rows=json.loads(Path('design/screen-specs.json').read_text())
 intro='''# Screen / Trigger / State / User Action / Next State
 
-Информационная архитектура: Home → Search/Category → Product Detail → Cart → Checkout (Address, Delivery, Payment, Review) → Processing → Order Success → Tracking; Help доступна с каждого этапа. Account опционален и исключён из текущего scope.
+Информационная архитектура: Home → Search/Category → Product Detail → Cart → Checkout (Address, Delivery, Payment, Review) → Processing → Order Success → Tracking; Help доступна с каждого этапа. Account опционален, купить можно без входа; экраны S34–S47 описаны в [new-screens.md](new-screens.md).
 
 ID совпадают с User Flow и локальными макетами. Нативная сборка экранов Figma заблокирована тарифным лимитом; эта таблица — спецификация. Переходы локального HTML демонстрируют заранее подготовленные состояния, а не запросы к API. Возврат из помощи к исходному контексту — через Back браузера; для Figma нужен Back action.
 
