@@ -110,6 +110,6 @@
       "imageNodes": 0,
       "checkedAt": "2026-12-06"
     },
-    "prototypeStatus": "Visual-polish reactions pending: the current Figma API rejects reaction writes; the A–H launcher has eight readable, vertically arranged scenario buttons. Original page prototype remains available above."
+    "prototypeStatus": "On 2026-12-18, 40 native ON_CLICK → NAVIGATE_TO interactions were persisted with the Interactivity API: the main/recovery CTA chain (32 links) and Launcher A–H (8 links). IDs 77:387 and 79:387–79:425 were returned by Figma; S01 CTA → S02 was re-read successfully. Screen frames were moved to direct children of page 57:419 because nested frame destinations are rejected by Figma. Full post-write audit, help links, Back, S09 demo outcome route, start point, Present test, and exports remain pending because the Starter MCP call limit was reached after the successful write."
   }
 }

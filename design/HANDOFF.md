@@ -32,3 +32,10 @@ Create the fixed `Screen/Mobile` template and use it to assemble pilot screens S
 - Retried the official Figma plugin API with the current documented `actions` reaction field, `ON_CLICK`, a `NODE` action, a resolved destination frame, `NAVIGATE`, reset flags, and both `null` and an explicit dissolve transition. Each attempt was rejected as `Reaction at index 0 was invalid`.
 - The deprecated singular `action` format is explicitly rejected by the same endpoint, which confirms that the failed calls did not silently create partial links.
 - Required next step remains a working reaction writer in the authenticated Figma editor (Scripter after its WAF page is cleared). Verify every persisted reaction by re-reading it before reporting the prototype as clickable.
+
+## 2026-12-18 native interaction recovery
+
+- The root cause was structural, not a Scripter failure: each visual-polish screen sat inside a container frame, while Figma requires navigation destinations to be top-level page frames. S02 was moved to direct page ownership first; S01’s CTA (`59:403`) → S02 (`61:388`) then created and re-read successfully as native interaction `77:387`.
+- All 36 Visual polish screen frames are now direct children of page `57:419`; their editable internal auto-layout remains intact. They were re-laid out into a 3-column mobile grid with 100 px gaps and a separate desktop column to remove the overlap caused by the prior container layout.
+- Figma then persisted 40 native `ON_CLICK → NAVIGATE_TO` interactions: 32 main/recovery CTA connections plus all eight launcher routes A→S01, B→S18, C→S23, D→S12, E→S11, F→S17, G→S19, H→S14. New interaction IDs are `79:387`–`79:425` (plus `77:387`).
+- Immediately after the successful write, Starter MCP reached its call limit. Still pending: read-back of every new link, help and Back links, the S09 demo outcome path, an explicit prototype start point, Present-mode walk-through, and Figma PNG exports. Do not mark this as a fully accepted clickable prototype until those checks are completed.
